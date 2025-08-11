@@ -1,0 +1,88 @@
+using System;
+
+namespace RPG
+{
+        /**********************************************************************
+        * Actions return structured results; printing is handled elsewhere.
+        **********************************************************************/
+    static class Combat
+    {
+        public static ActionResult SmallHeal(PlayerData user)
+        {
+            if (Mechanics.IsAtMaxHP(user))
+            {
+                return ActionResult.Of(ActionType.SmallHeal, msg: $"{user.name} is currently at maximum HP!");
+            }
+
+
+            int amount = Mechanics.RollSmallHeal();
+
+            Mechanics.ApplyHeal(user, amount);
+
+
+            return ActionResult.Of( ActionType.SmallHeal, msg: $"{user.name} heals for {amount} HP! ({Fmt.Hp(user.currentHP, user.maxHP)})");
+        }
+
+
+
+        public static ActionResult FullHeal(PlayerData user)
+        {
+            if (Mechanics.IsAtMaxHP(user))
+            {
+                return ActionResult.Of(ActionType.FullHeal, msg: $"{user.name} is already at full HP!");
+            }
+
+            Mechanics.ApplyFullHeal(user);
+
+
+            return ActionResult.Of( ActionType.FullHeal, msg: $"{user.name} fully heals to {Fmt.Hp(user.currentHP, user.maxHP)}!");
+        }
+
+
+
+        public static ActionResult Attack(PlayerData attacker, PlayerData target)
+        {
+            float accuracy = Mechanics.RollD20() + attacker.totalDex;
+
+
+            if (!Mechanics.DidHit(accuracy))
+            {
+                Mechanics.SpendStamina(attacker, Rules.StaminaCostAttack);
+
+                return ActionResult.Of( ActionType.Attack, hit: false, msg: $"{attacker.name} misses {target.name} with {accuracy} accuracy!");
+            }
+
+
+            bool  crit   = Mechanics.IsCrit(accuracy);
+
+            float dmg    = Mechanics.ComputeDamage(attacker.totalStr, target.totalDef, crit);
+
+
+            Mechanics.ApplyDamage(target, dmg);
+            Mechanics.SpendStamina(attacker, Rules.StaminaCostAttack);
+
+
+            string critTxt = crit ? " Critical hit!" : "";
+
+
+            return ActionResult.Of(ActionType.Attack, hit: true, crit: crit, damage: dmg, 
+                msg: $"{attacker.name} hits {target.name} (acc {accuracy}).{critTxt} " + $"{target.name} loses {Fmt.Num(dmg)} HP ({Fmt.Hp(target.currentHP, target.maxHP)}).");
+        }
+
+
+
+        public static ActionResult Wait(PlayerData actor)
+        {
+            if (Mechanics.IsAtMaxSP(actor))
+            {
+                return ActionResult.Of(ActionType.Wait, msg: $"{actor.name}'s SP is already full!");
+            }
+
+
+            Mechanics.RegainStamina(actor, Rules.WaitStaminaGain);
+
+
+            return ActionResult.Of(ActionType.Wait, msg: $"{actor.name} waits and regains SP ({Fmt.Sp(actor.currentSP, actor.maxSP)}).");
+        }
+    }
+}

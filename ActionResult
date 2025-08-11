@@ -1,0 +1,36 @@
+namespace RPG
+{
+    public enum ActionType { SmallHeal, FullHeal, Attack, Wait, System }
+
+
+
+        /**********************************************************************
+        * Structured outcome of a single action.
+        **********************************************************************/
+
+    public sealed class ActionResult
+    {
+        public ActionType Type   { get; init; }
+
+
+        public bool       Hit    { get; init; }
+
+
+        public bool       Crit   { get; init; }
+
+
+        public float      Damage { get; init; }
+
+
+        public string     Message { get; init; } = "";
+
+
+
+        public static ActionResult Of(ActionType type, bool hit = false, bool crit = false, float damage = 0f, string msg = "")
+
+            => new ActionResult { Type = type, Hit = hit, Crit = crit, Damage = damage, Message = msg };
+
+
+        public static ActionResult System(string msg) => Of(ActionType.System, msg: msg);
+    }
+}

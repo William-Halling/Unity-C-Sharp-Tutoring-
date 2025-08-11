@@ -1,0 +1,81 @@
+using System;
+
+namespace RPG
+{
+        /**********************************************************************
+        * Mechanics: queries, rolls, math, and state mutations.
+        * Shared RNG is injected for deterministic tests.
+        **********************************************************************/
+    static class Mechanics
+    {
+        private static IRng _rng = new DefaultRng();
+
+
+        public static void SetRng(IRng rng) => _rng = rng ?? new DefaultRng();
+
+
+            /// -------------------- Queries --------------------
+        public static bool IsAlive   (PlayerData a, PlayerData b) => a.currentHP > 0f && b.currentHP > 0f;
+
+
+        public static bool IsAtMaxHP (PlayerData p) => p.currentHP >= p.maxHP;
+
+
+        public static bool IsAtMaxSP (PlayerData p) => p.currentSP >= p.maxSP;
+
+
+        public static bool HasStamina(PlayerData p) => p.currentSP >= Rules.StaminaCostAttack;
+
+
+            /// -------------------- Rolls --------------------
+        public static int   RollSmallHeal() => _rng.Next(1, 51); // 1..50 inclusive
+
+
+        public static float RollD20()       => _rng.Next(1, 21); // 1..20 inclusive
+
+
+            /// -------------------- Hit/Crit --------------------
+        public static bool DidHit(float totalAcc) => totalAcc >= Rules.HitThreshold;
+
+
+        public static bool IsCrit(float baseAcc)  => baseAcc  >= Rules.CritThreshold;
+
+
+
+            /// -------------------- Math --------------------
+        public static float ComputeDamage(float attackerStr, float targetDef, bool crit)
+        {
+            float baseVal = MathF.Max(0f, (Rules.BaseDamage + attackerStr * Rules.StrScale) - targetDef);
+
+
+            return crit ? baseVal * Rules.CritMultiplier : baseVal;
+        }
+
+
+            /// -------------------- Mutations --------------------
+
+        public static void ApplyHeal(PlayerData p, int amount) =>
+
+            p.currentHP = Math.Min(p.currentHP + amount, p.maxHP);
+
+
+        public static void ApplyFullHeal(PlayerData p) =>
+
+            p.currentHP = p.maxHP;
+
+
+        public static void ApplyDamage(PlayerData target, float dmg) =>
+
+            target.currentHP = Math.Max(0f, target.currentHP - dmg);
+
+
+        public static void SpendStamina(PlayerData p, float cost) =>
+        
+            p.currentSP = Math.Max(0f, p.currentSP - cost);
+
+
+        public static void RegainStamina(PlayerData p, float gain) =>
+        
+            p.currentSP = Math.Min(p.maxSP, p.currentSP + gain);
+    }
+}

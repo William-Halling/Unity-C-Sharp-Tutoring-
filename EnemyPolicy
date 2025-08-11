@@ -1,0 +1,28 @@
+namespace RPG
+{
+        /**********************************************************************
+        * Tiny enemy AI: heal if low, wait if low SP, else attack.
+        * Extend with weights/behaviors later.
+        **********************************************************************/
+    static class EnemyPolicy
+    {
+        public static ActionType ChooseAction(PlayerData enemy, PlayerData player)
+        {
+                /// Heal at low HP if not already full.
+            if (enemy.currentHP <= enemy.maxHP * 0.25f && !Mechanics.IsAtMaxHP(enemy))
+            {
+                return ActionType.SmallHeal;
+            }
+
+                /// If stamina is low, wait to regain SP.
+            if (!Mechanics.HasStamina(enemy))
+            {
+                return ActionType.Wait;
+            }
+
+
+                /// Otherwise, attack.
+            return ActionType.Attack;
+        }
+    }
+}
